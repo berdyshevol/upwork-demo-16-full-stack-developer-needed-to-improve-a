@@ -1,5 +1,11 @@
 # DocPilot — AI Document Workflow Demo
 
+## Live demo
+
+https://upwork-demo-16-full-stack-developer.vercel.app
+
+Sign in with the seeded account: `demo@example.com` / `demo123`.
+
 A small but production-shaped Next.js demo that ships the full slice of an
 AI-powered document pipeline:
 
