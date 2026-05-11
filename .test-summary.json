@@ -1,0 +1,11 @@
+{
+  "total": 10,
+  "passing": 10,
+  "spec_files": [
+    "tests/auth-and-upload.spec.ts",
+    "tests/billing.spec.ts",
+    "tests/byok.spec.ts",
+    "tests/health.spec.ts",
+    "tests/persistence-and-scope.spec.ts"
+  ]
+}
