@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { readByok, summarize } from "@/lib/llm";
+import { saveClientDoc } from "@/lib/storage";
+import type { Document } from "@/lib/types";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-export default function UploadForm() {
-  const router = useRouter();
+export default function UploadForm({ userId }: { userId: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,16 +48,31 @@ export default function UploadForm() {
       }
 
       const byok = readByok();
-      const summary = await summarize(data.text || file.name, { byok, long: false });
+      let summary;
+      let status: Document["status"] = "done";
+      let errorMsg: string | undefined;
+      try {
+        summary = await summarize(data.text || file.name, { byok, long: false });
+      } catch (e) {
+        status = "failed";
+        errorMsg = String(e);
+        summary = null;
+      }
 
-      await fetch(`/api/documents/${data.id}`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ summary }),
-      });
+      const doc: Document = {
+        id: data.id,
+        userId,
+        filename: data.filename ?? file.name,
+        size: data.size ?? file.size,
+        status,
+        text: data.text ?? "",
+        summary,
+        error: errorMsg,
+        createdAt: Date.now(),
+      };
+      saveClientDoc(userId, doc);
 
       if (fileRef.current) fileRef.current.value = "";
-      router.refresh();
     } catch (err) {
       setError(String(err));
     } finally {

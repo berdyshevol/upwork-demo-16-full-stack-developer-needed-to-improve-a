@@ -1,16 +1,10 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { createDocument, listDocuments } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 
 export const runtime = "nodejs";
 
 const MAX_BYTES = 5 * 1024 * 1024;
-
-export async function GET() {
-  const user = await currentUser();
-  if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
-  return NextResponse.json({ documents: listDocuments(user.id) });
-}
 
 export async function POST(req: Request) {
   const user = await currentUser();
@@ -35,8 +29,6 @@ export async function POST(req: Request) {
   }
 
   const buf = Buffer.from(await file.arrayBuffer());
-  // Naive extractor: pull printable runs of text from the PDF bytes.
-  // Good enough for the demo (text-based PDFs); production would use pdf-parse.
   const printable = buf
     .toString("utf8")
     .replace(/[^\x20-\x7E\n]+/g, " ")
@@ -47,13 +39,10 @@ export async function POST(req: Request) {
 
   const text = printable || "No extractable text found in PDF.";
 
-  const doc = createDocument({
-    userId: user.id,
+  return NextResponse.json({
+    id: crypto.randomUUID(),
+    text,
     filename: file.name,
     size: file.size,
-    status: "processing",
-    text,
-    summary: null,
   });
-  return NextResponse.json({ id: doc.id, text });
 }
